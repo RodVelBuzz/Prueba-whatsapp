@@ -330,6 +330,124 @@
     font-size:.74rem; color:var(--muted); margin-top:6px;
   }
 
+  /* quiz */
+  .quiz-card{
+    max-width:560px;
+    margin:0 auto;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:36px 30px;
+    text-align:center;
+  }
+  .quiz-progress{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.76rem;
+    color:var(--muted);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-bottom:22px;
+  }
+  .quiz-progress-track{
+    margin-top:8px;
+    height:3px;
+    background:var(--line);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .quiz-progress-fill{
+    height:100%;
+    width:12.5%;
+    background:var(--accent);
+    transition:width .5s ease;
+  }
+  .quiz-quote{
+    font-size:clamp(1.15rem,3.4vw,1.5rem);
+    font-style:italic;
+    line-height:1.6;
+    color:var(--ink);
+    min-height:90px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:28px;
+  }
+  .quiz-options{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .quiz-btn{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.95rem;
+    font-weight:600;
+    color:var(--ink);
+    background:transparent;
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:12px 30px;
+    cursor:pointer;
+    transition:border-color .2s ease, background .2s ease, color .2s ease, transform .15s ease;
+  }
+  .quiz-btn:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+    transform:translateY(-2px);
+  }
+  .quiz-btn:disabled{ cursor:default; transform:none; }
+  .quiz-btn.correct{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .quiz-btn.wrong{ border-color:var(--muted); color:var(--muted); opacity:.5; }
+  .quiz-feedback{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.92rem;
+    color:var(--muted);
+    line-height:1.6;
+    margin-top:22px;
+    min-height:1.6em;
+  }
+  .quiz-feedback strong{ color:var(--accent); }
+  .quiz-next{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    font-size:.85rem;
+    font-weight:600;
+    color:var(--accent);
+    background:transparent;
+    border:none;
+    margin-top:18px;
+    cursor:pointer;
+    letter-spacing:.03em;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s ease;
+  }
+  .quiz-next.show{ opacity:1; pointer-events:auto; }
+  .quiz-card.done{ display:none; }
+  .quiz-result{
+    display:none;
+    max-width:560px;
+    margin:0 auto;
+    text-align:center;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:46px 30px;
+  }
+  .quiz-result.show{ display:block; }
+  .quiz-result-score{
+    font-family:Georgia, serif;
+    font-size:clamp(2.4rem,6vw,3.2rem);
+    color:var(--accent);
+  }
+  .quiz-result-msg{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    color:var(--muted);
+    font-size:.98rem;
+    line-height:1.7;
+    max-width:420px;
+    margin:14px auto 26px;
+  }
+
   /* quote */
   .quote-block{
     border-top:1px solid var(--ink);
@@ -507,6 +625,29 @@
   <p class="lead" style="margin-top:34px; margin-bottom:0;">🥹 es, por mucho, el emoji insignia del chat — casi el doble que el segundo lugar (😭). Una conversación de sentimientos a flor de piel, con ❤️ siempre en el podio.</p>
 </section>
 
+<section id="quiz">
+  <h2 class="title">¿Quién lo dijo: tú o yo? 🎯</h2>
+  <div class="rule"></div>
+  <p class="lead">Ocho frases reales, sacadas tal cual del chat. ¿Adivinas quién la escribió?</p>
+
+  <div class="quiz-card reveal">
+    <div class="quiz-progress"><span id="quizProgressText">Pregunta 1 de 8</span><div class="quiz-progress-track"><div class="quiz-progress-fill" id="quizProgressFill"></div></div></div>
+    <div class="quiz-quote" id="quizQuote">”…”</div>
+    <div class="quiz-options">
+      <button class="quiz-btn" data-who="valentina" id="quizBtnValentina">Valentina</button>
+      <button class="quiz-btn" data-who="rodrigo" id="quizBtnRodrigo">Rodrigo</button>
+    </div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <button class="quiz-next" id="quizNext">Siguiente →</button>
+  </div>
+
+  <div class="quiz-result" id="quizResult">
+    <div class="quiz-result-score" id="quizResultScore">0/8</div>
+    <p class="quiz-result-msg" id="quizResultMsg"></p>
+    <button class="quiz-next" id="quizRestart">Repetir el quiz ↻</button>
+  </div>
+</section>
+
 <section id="funfacts">
   <h2 class="title">Datos curiosos 🤓</h2>
   <div class="rule"></div>
@@ -677,6 +818,99 @@
       textNode.parentNode.replaceChild(frag, textNode);
     });
   }
+  // ---- "¿Quién lo dijo?" quiz ----
+  const quizData = [
+    { quote: '“Me desmayo 🥹”', who: 'valentina', note: 'Reacción 100% Valentina: la emoción resumida en dos palabras y un emoji.' },
+    { quote: '“Existe gente así, ptm”', who: 'rodrigo', note: 'El “ptm” la delata — condimento favorito de Rodrigo para casi cualquier frase.' },
+    { quote: '“Puchaaaaa”', who: 'rodrigo', note: '“Pucha” es prácticamente su firma. Lo dijo… muchas, muchas veces.' },
+    { quote: '“Ntp amor”', who: 'rodrigo', note: 'Corto, directo, con “amor” al final — clásico mensaje de Rodrigo de las 10 p. m.' },
+    { quote: '“Te voy a leer pero no quiero conversar más por ahora”', who: 'valentina', note: 'Decisión tomada, sin rodeos: así pone límites Valentina cuando los necesita.' },
+    { quote: '“Pero igual la realidad es otra, ¿entiendes?”', who: 'rodrigo', note: 'Modo reflexivo activado — el lado más filosófico de Rodrigo saliendo a la luz.' },
+    { quote: '“Ya sabesss”', who: 'valentina', note: 'Esas eses de más al final del mensaje son una marca registrada suya.' },
+    { quote: '“Y se puso así”', who: 'valentina', note: 'Contando una historia con ese toque dramático tan característico de ella.' }
+  ];
+  let quizIndex = 0;
+  let quizScore = 0;
+  let quizAnswered = false;
+
+  const quizQuoteEl = document.getElementById('quizQuote');
+  const quizFeedbackEl = document.getElementById('quizFeedback');
+  const quizProgressText = document.getElementById('quizProgressText');
+  const quizProgressFill = document.getElementById('quizProgressFill');
+  const quizNextBtn = document.getElementById('quizNext');
+  const quizCard = document.querySelector('.quiz-card');
+  const quizResult = document.getElementById('quizResult');
+  const quizResultScore = document.getElementById('quizResultScore');
+  const quizResultMsg = document.getElementById('quizResultMsg');
+  const quizBtns = [document.getElementById('quizBtnValentina'), document.getElementById('quizBtnRodrigo')];
+
+  function renderQuizQuestion(){
+    quizAnswered = false;
+    const q = quizData[quizIndex];
+    quizQuoteEl.textContent = q.quote;
+    quizFeedbackEl.innerHTML = '';
+    quizNextBtn.classList.remove('show');
+    quizBtns.forEach(b=>{
+      b.disabled = false;
+      b.classList.remove('correct','wrong');
+    });
+    quizProgressText.textContent = `Pregunta ${quizIndex+1} de ${quizData.length} · puntaje: ${quizScore}`;
+    quizProgressFill.style.width = ((quizIndex)/quizData.length*100) + '%';
+    appleEmojify(quizQuoteEl);
+  }
+
+  function answerQuiz(selected){
+    if(quizAnswered) return;
+    quizAnswered = true;
+    const q = quizData[quizIndex];
+    const isCorrect = selected === q.who;
+    if(isCorrect) quizScore++;
+    quizBtns.forEach(b=>{
+      b.disabled = true;
+      if(b.dataset.who === q.who) b.classList.add('correct');
+      else if(b.dataset.who === selected) b.classList.add('wrong');
+    });
+    const personLabel = q.who === 'valentina' ? 'Valentina' : 'Rodrigo';
+    quizFeedbackEl.innerHTML = (isCorrect ? '✅ ¡Exacto! ' : '❌ No — ') +
+      `Esta la escribió <strong>${personLabel}</strong>. ${q.note}`;
+    appleEmojify(quizFeedbackEl);
+    quizProgressText.textContent = `Pregunta ${quizIndex+1} de ${quizData.length} · puntaje: ${quizScore}`;
+    quizNextBtn.classList.add('show');
+    quizNextBtn.textContent = (quizIndex < quizData.length - 1) ? 'Siguiente →' : 'Ver resultado →';
+  }
+
+  function showQuizResult(){
+    quizCard.classList.add('done');
+    quizResult.classList.add('show');
+    quizResultScore.textContent = `${quizScore} / ${quizData.length}`;
+    let msg;
+    if(quizScore === quizData.length) msg = 'Puntaje perfecto. O nos conoces de memoria, o eres una de las dos personas de este chat 👀.';
+    else if(quizScore >= quizData.length - 2) msg = 'Muy bien — se nota que has leído con atención (o que nos conoces bastante bien).';
+    else if(quizScore >= quizData.length/2) msg = 'Nada mal. Hay matices del chat que solo nosotros notamos del todo, y eso también es bonito.';
+    else msg = 'Bueno... quizás esto demuestra que cada quien tiene su propia forma de hablar — y que vale la pena seguir prestando atención 💗.';
+    quizResultMsg.textContent = msg;
+    appleEmojify(quizResultMsg);
+  }
+
+  quizBtns.forEach(b=> b.addEventListener('click', ()=> answerQuiz(b.dataset.who)));
+  quizNextBtn.addEventListener('click', ()=>{
+    if(quizIndex < quizData.length - 1){
+      quizIndex++;
+      renderQuizQuestion();
+    } else {
+      quizProgressFill.style.width = '100%';
+      showQuizResult();
+    }
+  });
+  document.getElementById('quizRestart').addEventListener('click', ()=>{
+    quizIndex = 0;
+    quizScore = 0;
+    quizCard.classList.remove('done');
+    quizResult.classList.remove('show');
+    renderQuizQuestion();
+  });
+  renderQuizQuestion();
+
   appleEmojify(document.body);
 </script>
 
